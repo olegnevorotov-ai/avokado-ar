@@ -6,10 +6,9 @@ const pultCharts = (() => {
     cool: '#75cffe',
     dry: '#f78d8d',
     wet: '#ffbd65',
-    dark: '#c9b1ff',
   };
   const axisStep = 10;
-  const maxHeight = Math.max(...Object.values(filmData.scenarios).flatMap(entry => entry.height));
+  const maxHeight = Math.max(...Object.keys(colors).flatMap(id => filmData.scenarios[id].height));
   const ceiling = Math.ceil(maxHeight / axisStep) * axisStep || axisStep;
 
   function svgNode(tag, values, content) {
@@ -20,10 +19,10 @@ const pultCharts = (() => {
   }
 
   function axes(width, height, rightMargin, label) {
-    const left = 31;
+    const left = 36;
     const right = width - rightMargin;
-    const top = 19;
-    const bottom = height - 23;
+    const top = 28;
+    const bottom = height - 28;
     const x = day => left + day / filmData.days * (right - left);
     const y = value => bottom - value / ceiling * (bottom - top);
     const chart = svgNode('svg', {
@@ -36,10 +35,13 @@ const pultCharts = (() => {
         svgNode('text', { x: left - 8, y: y(value) + 5, 'text-anchor': 'end' }, value),
       );
     }
-    grid.append(
-      svgNode('text', { x: 0, y: 12 }, 'см'),
-      svgNode('text', { x: right, y: height - 3, 'text-anchor': 'end' }, 'дни →'),
-    );
+    grid.append(svgNode('text', { x: 5, y: 13 }, 'см'));
+    for (const fraction of [0, .5, 1]) {
+      const day = Math.round(fraction * filmData.days);
+      grid.append(svgNode('text', {
+        x: x(day), y: height - 3, 'text-anchor': fraction === 1 ? 'end' : 'middle',
+      }, fraction === 1 ? `${day} дней` : day));
+    }
     chart.append(grid);
     return { chart, x, y };
   }
@@ -66,52 +68,82 @@ const pultCharts = (() => {
     return { chart: plot.chart, reveal: addSeries(plot, scenario) };
   }
 
-  function addComparisonLabels(plot, series) {
-    const endX = plot.x(filmData.days);
-    const labelX = endX + 40;
-    const rowSpacing = 42;
-    const firstBaseline = 17;
-    const lastBaseline = 209;
-    let previousBaseline = firstBaseline - rowSpacing;
-
-    // Раскладываем подписи сверху вниз, оставляя внизу место для близких значений.
-    const sorted = series.sort((left, right) => right.endHeight - left.endHeight);
-    sorted.forEach(({ scenario, entry, endHeight }, index) => {
-      const pointY = plot.y(endHeight);
-      const latest = lastBaseline - (sorted.length - index - 1) * rowSpacing;
-      const baseline = Math.max(previousBaseline + rowSpacing, Math.min(pointY - 5, latest));
-      previousBaseline = baseline;
-
-      const color = colors[scenario];
-      const label = svgNode('g', { class: 'series-label', 'data-scenario': scenario });
-      const stats = svgNode('text', { x: labelX, y: baseline + 16, class: 'series-stats' },
-        measurementLabel(finalMeasurements(filmData, scenario)));
-      if (scenario === 'best') {
-        stats.append(svgNode('tspan', { dx: 8, fill: color }, '★ здоровое деревце'));
-      }
-      label.append(
-        svgNode('text', { x: labelX, y: baseline, fill: color, class: 'series-name' }, entry.name),
-        stats,
-      );
-      // Линия указывает на свою подпись, даже когда она сдвинута от точки.
-      plot.chart.append(svgNode('path', {
-        d: `M ${endX + 6} ${pointY} H ${endX + 11} L ${labelX - 8} ${baseline + 4}`,
-        stroke: color, fill: 'none', class: 'series-leader',
-      }), label);
-    });
-  }
-
+  /** Слева направо в порядке кадров фильма, в том числе для опытов без листьев. */
   function comparison() {
-    const plot = axes(1200, 235, 325, 'Высота и листья авокадо в пяти опытах');
-    const series = Object.entries(filmData.scenarios).map(([scenario, entry]) => ({
-      scenario, entry, endHeight: entry.height[filmData.days],
-    }));
-    for (const { scenario } of series) {
-      addSeries(plot, scenario)(filmData.days);
+    const key = document.createElement('ol');
+    key.className = 'legend';
+    for (const [scenario, entry] of Object.entries(filmData.scenarios)) {
+      const row = document.createElement('li');
+      row.dataset.scenario = scenario;
+      const name = document.createElement('strong');
+      name.textContent = entry.name;
+      const stats = document.createElement('span');
+      stats.textContent = leafCountLabel(entry.leaves[filmData.days]);
+      row.append(name, stats);
+      key.append(row);
     }
-    addComparisonLabels(plot, series);
-    return plot.chart;
+    return key;
   }
 
-  return { growth, comparison };
+  /** Кадр и точки масштабируются вместе в координатах одной схемы.
+   * Вокруг точек оставляем края почки и корешка, стрелки заканчиваем рядом с ними. */
+  function seed(photo, anchors) {
+    const width = 800;
+    const height = 576;
+    const cropWidth = 496;
+    const zoom = 1.28;
+    const photoWidth = 1920 * zoom;
+    const photoHeight = 1080 * zoom;
+    const labels = {
+      cotyledons: 'Запас питания', bud: 'Будущий побег', radicle: 'Будущий корень',
+    };
+    const points = Object.entries(anchors).map(([name, { x, y }]) => ({
+      name, x: x * photoWidth, y: y * photoHeight,
+    })).sort((a, b) => a.y - b.y);
+    const xs = points.map(point => point.x);
+    const left = (cropWidth - Math.min(...xs) - Math.max(...xs)) / 2;
+    const top = (height - points[0].y - points.at(-1).y) / 2;
+    const map = document.createElement('figure');
+    map.className = 'seed-map';
+    map.style.aspectRatio = width + ' / ' + height;
+    const crop = document.createElement('div');
+    crop.className = 'seed-crop';
+    crop.style.width = cropWidth / width * 100 + '%';
+    photo.style.width = photoWidth / cropWidth * 100 + '%';
+    photo.style.left = left / cropWidth * 100 + '%';
+    photo.style.top = top / height * 100 + '%';
+    crop.append(photo);
+    const svg = svgNode('svg', {
+      viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-labelledby': 'seed-title seed-desc',
+    });
+    svg.append(
+      svgNode('title', { id: 'seed-title' }, 'Косточка авокадо в разрезе'),
+      svgNode('desc', { id: 'seed-desc' }, 'Между семядолями спрятан зародыш. '
+        + 'Сверху у него будущий побег, снизу корешок. В семядолях хранится запас питания.'),
+    );
+    map.append(crop, svg);
+    points.forEach(({ name, x, y }, index) => {
+      const end = top + y;
+      const center = (index + .5) * height / points.length;
+      // Короткий указатель идёт прямо, более длинный меняет ряд у края фото.
+      const row = Math.abs(center - end) < 36 ? end : center;
+      const label = document.createElement('span');
+      label.textContent = labels[name];
+      label.className = 'seed-label';
+      label.style.top = row / height * 100 + '%';
+      label.setAttribute('aria-hidden', 'true');
+      map.append(label);
+      const tip = left + x + (name === 'cotyledons' ? 0 : 42 * zoom);
+      const bend = Math.max(tip + 34, 436 + (end - row) * .2);
+      const arrow = svgNode('g', { 'data-part': name });
+      arrow.append(
+        svgNode('path', { d: `M 516 ${row} H ${bend} V ${end} H ${tip + 17}`, class: 'leader' }),
+        svgNode('path', { d: `M ${tip} ${end} l 24 -12 v 24 Z` }),
+      );
+      svg.append(arrow);
+    });
+    return map;
+  }
+
+  return { growth, comparison, seed };
 })();

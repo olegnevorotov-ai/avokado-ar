@@ -42,7 +42,9 @@ const offlineMedia = (() => {
     }
 
     async function download(file, size) {
-      const response = await fetch(`../media/${file}`, { cache: 'no-store' });
+      const response = typeof window.avocadoPreviewMedia === 'function'
+        ? await window.avocadoPreviewMedia(file)
+        : await fetch(`../media/${file}`, { cache: 'no-store' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       let received = 0;
@@ -59,6 +61,7 @@ const offlineMedia = (() => {
         if (received !== size) throw new Error('Размер файла отличается от указанного при сборке');
         const type = mediaTypes[file.split('.').at(-1)];
         urls.set(file, URL.createObjectURL(new Blob(chunks, { type })));
+        if (file === coverFile) document.getElementById('launch-image').src = url(file);
       } catch (error) {
         showProgress(-received);
         throw error;
@@ -66,6 +69,7 @@ const offlineMedia = (() => {
     }
 
     async function load() {
+      const fromRetry = document.activeElement === retry;
       retry.hidden = true;
       message.hidden = true;
       count.hidden = false;
@@ -78,14 +82,15 @@ const offlineMedia = (() => {
         showMessage('error', 'Не удалось скачать всё',
           'Остались файлы для скачивания. Проверьте интернет и нажмите «Повторить».');
         retry.hidden = false;
+        if (fromRetry) retry.focus();
         return;
       }
 
       await document.fonts.ready;
-      showMessage('ready', '✓ Всё готово',
-        'Все ролики уже в браузере. Интернет больше не нужен — только не перезагружайте страницу.');
-      document.getElementById('start-full').disabled = false;
-      document.getElementById('start-short').disabled = false;
+      showMessage('ready', 'Всё готово',
+        'Можно без интернета. Оставьте вкладку открытой.');
+      for (const button of panel.querySelectorAll('.actions button')) button.disabled = false;
+      if (fromRetry) document.getElementById('start-full').focus();
     }
 
     retry.addEventListener('click', load);
@@ -95,4 +100,15 @@ const offlineMedia = (() => {
   return { url, prepare };
 })();
 
+// Выделяем одно слово, сохраняя исходную тему проекта и текст заголовка.
+function accentTheme(heading) {
+  const [before, word, after] = heading.textContent.split(/(авокадо)/i);
+  if (!word) return;
+  const accent = document.createElement('em');
+  accent.textContent = word;
+  heading.replaceChildren(before, accent, after);
+}
+
+accentTheme(document.querySelector('.launch h1'));
+document.querySelector('.edition [data-days]').textContent = filmData.days;
 offlineMedia.prepare();

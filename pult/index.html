@@ -18,55 +18,28 @@
 </head>
 <body>
   <template id="intro-title">
-    <div class="intro title-slide">
-      <p class="eyebrow">Научная конференция · Исследовательский проект</p>
+    <div class="copy title-slide">
+      <p class="eyebrow">Исследовательский проект</p>
       <h2>Как косточка авокадо становится деревом</h2>
       <p id="title-credit">Автор: Неворотова Полина Олеговна, 1 класс</p>
-      <p class="subtitle">Опыт на компьютере: 3D-модель в Blender, помогал искусственный интеллект</p>
+      <p class="subtitle">3D-модель в Blender.<br>Нам помогал искусственный интеллект.</p>
     </div>
   </template>
   <template id="intro-goal">
-    <div class="intro goal-slide">
-      <h2 class="eyebrow">Цель проекта</h2>
-      <p class="goal">Узнать, что нужно косточке авокадо, чтобы из неё выросло дерево.</p>
-      <p><strong>Гипотеза:</strong> косточке нужны вода, тепло и свет.<br>И чем больше воды, тем лучше.</p>
+    <div class="copy">
+      <p class="eyebrow">Цель проекта</p>
+      <h2>Что нужно косточке, чтобы выросло дерево?</h2>
+      <p class="eyebrow hypothesis">Моя гипотеза</p>
+      <p>Нужны вода, тепло и свет.<br>И чем больше воды, тем лучше.</p>
     </div>
   </template>
-  <template id="intro-facts">
-    <section class="facts-slide">
-      <h2>А вы знали?</h2>
-          <div class="facts">
-      <div class="fact">
-        <svg id="height-comparison" viewBox="0 0 220 150" role="img">
-          <line x1="8" y1="140" x2="212" y2="140" stroke="#c9d3bb" stroke-width="2"/>
-          <rect x="146" y="22" width="10" height="118" fill="#6e4126"/>
-          <ellipse cx="151" cy="50" rx="52" ry="32" fill="#4b7a22"/>
-          <rect x="30" y="132.3" width="8" height="7.7" fill="#4b7a22"/>
-          <circle cx="72" cy="121" r="4" fill="#1d2916"/>
-          <rect x="69" y="125" width="6" height="15" rx="3" fill="#1d2916"/>
-          <g text-anchor="middle" font-size="11" font-weight="700" fill="#56664a">
-            <text x="34" y="124" id="sprout-height"></text>
-            <text x="72" y="110" id="student-height"></text>
-            <text x="151" y="12" id="tree-height"></text>
-          </g>
-        </svg>
-        <h3 class="big" id="tree-height-title"></h3>
-        <p>Такой высоты авокадо вырастает в природе. Это выше шестиэтажного дома.</p>
-      </div>
-      <div class="fact">
-        <h3 class="big">Ягода</h3>
-        <p>Для ботаников авокадо — ягода с одной большой косточкой, как вишня.</p>
-      </div>
-      <div class="fact">
-        <h3 class="big">Мексика</h3>
-        <p>Родина авокадо. Древние ацтеки называли его «ахуакатль».</p>
-      </div>
-      <div class="fact">
-        <h3 class="big">Гигантские ленивцы</h3>
-        <p>Огромные косточки когда-то глотали и разносили древние гиганты. Они вымерли, и теперь авокадо разносит только человек.</p>
-      </div>
+  <template id="intro-method">
+    <div class="copy">
+      <p class="eyebrow">Как я проверяла</p>
+      <h2>Пять опытов.<br><em><span data-days></span> дней.</em></h2>
+      <p>В 3D-модели я меняю что-то одно — температуру, количество воды или свет.</p>
+      <p>Сравню стебли и посчитаю, сколько листьев раскрылось.</p>
     </div>
-    </section>
   </template>
   <template id="gift-qr">
     <svg class="qr" viewBox="0 0 37 37" role="img" aria-label="QR-код страницы с деревцем" data-url="https://avocado-forum.ru/ar/" shape-rendering="crispEdges">
@@ -76,24 +49,76 @@
   </template>
   <main class="launch">
     <section class="preparation" data-state="loading" aria-labelledby="prepare-title">
-  <h2 id="prepare-title" role="status">Готовим выступление…</h2>
-  <h1>Как косточка авокадо становится деревом</h1>
-  <progress id="prepare-progress" value="0" aria-label="Загрузка роликов и картинок"></progress>
-  <p id="prepare-count" hidden>Скачано <span id="prepare-downloaded">0</span> из <span id="prepare-total"></span> МБ. Не закрывайте страницу.</p>
-  <p id="prepare-message" hidden></p>
-  <div class="actions">
-    <button class="btn primary" id="start-full" type="button" disabled>Выступление</button>
-    <button class="btn" id="start-short" type="button" disabled>Короткое выступление</button>
-    <button class="btn" id="prepare-retry" type="button" hidden>Повторить</button>
+  <div class="opening-shot" aria-hidden="true"><img id="launch-image" alt=""></div>
+  <div class="launch-copy">
+    <p class="edition">
+      <svg viewBox="0 0 42 42" aria-hidden="true">
+        <path d="M22 39C5 39 5 24 11 15c3-5 7-9 10-11 0 6 1 11 6 16 8 8 7 19-5 19Z"/>
+        <circle cx="21" cy="28" r="6"/>
+        <path d="M23 15C25 7 32 4 39 5c-1 6-7 12-16 10Z"/>
+      </svg>
+      <span><span data-days></span> дней роста</span><span>3D-модель</span>
+    </p>
+    <h1>Как косточка авокадо становится деревом</h1>
+    <div class="actions">
+      <button class="primary" id="start-full" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3.5v17L20 12z"/></svg>
+        Выступление
+      </button>
+      <button id="start-short" type="button" disabled>Короткая версия</button>
+      <button id="start-rehearsal" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-4"/>
+        </svg>
+        Репетиция
+      </button>
+      <button id="start-gallery" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>
+        </svg>
+        Все ролики
+      </button>
+    </div>
+    <div class="status">
+      <h2 id="prepare-title" role="status">Готовим выступление…</h2>
+      <progress id="prepare-progress" value="0" aria-label="Загрузка роликов и картинок"></progress>
+      <p id="prepare-count" hidden>Скачано <span id="prepare-downloaded">0</span> из <span id="prepare-total"></span> МБ. Не закрывайте страницу.</p>
+      <p id="prepare-message" hidden></p>
+      <button id="prepare-retry" type="button" hidden>Повторить</button>
+    </div>
   </div>
 </section>
   </main>
   <dialog id="pult" aria-label="Презентация">
     <div id="projection">
+      <aside id="coach" hidden aria-label="Репетиция">
+        <div class="timer"><span id="elapsed" role="timer">00:00</span><span>5–7 мин</span></div>
+        <p id="cue"></p>
+        <button id="hold" type="button">Пауза</button>
+        <button id="reset" type="button">Сначала</button>
+      </aside>
       <div id="stage" tabindex="-1">
         <div id="slide"></div>
-        <span id="hint"></span>
       </div>
+      <nav id="controls" aria-label="Управление показом">
+        <button id="exit" type="button" title="В меню (Esc)" aria-label="Меню">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3Z"/></svg>
+          <span>Меню</span>
+        </button>
+        <span id="step" aria-live="polite" aria-atomic="true"></span>
+        <div id="track" aria-hidden="true"></div>
+        <div class="transport">
+          <button id="previous" type="button" aria-label="Назад" title="Назад (←)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          </button>
+          <button id="pause" type="button" hidden>Пауза</button>
+          <button id="replay" type="button" hidden>Повторить</button>
+          <button id="next" type="button" class="primary" title="Дальше (пробел или →)">
+            <span>Дальше</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </nav>
     </div>
   </dialog>
 </body>

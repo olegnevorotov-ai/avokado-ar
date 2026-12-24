@@ -1,41 +1,34 @@
 'use strict';
 
-// Порядок опытов и вопросы задаёт общий slides.js. Здесь только изменения для сайта.
+// Порядок фильтрации общий с выступлением на флешке.
 const websiteBaseSlides = typeof module === 'undefined'
   ? slidesFor
   : require('../presentation/slides.js').slidesFor;
 
 const websiteIntro = [
   { id: 'title', template: 'intro-title', image: 'hero-theme.jpg' },
-  { id: 'goal', template: 'intro-goal', image: 'best-start.jpg' },
-  { id: 'facts', template: 'intro-facts', fullOnly: true },
+  { id: 'goal', template: 'intro-goal', image: 'cut-start.jpg' },
+  { id: 'method', template: 'intro-method', image: 'hero-root.jpg' },
 ];
 
 const voteOptions = [
-  { id: 'grow', label: 'Вырастет', mark: '✓', punctuation: '!' },
-  { id: 'no-growth', label: 'Не вырастет', mark: '×' },
+  { id: 'grow', label: 'Вырастет' },
+  { id: 'no-growth', label: 'Не вырастет' },
 ];
 
-const experimentResults = {
-  cool: {
-    correct: ['grow'],
-    explanation: 'Росток появился, но совсем маленький. Косточке нужно тепло.',
-  },
-  dry: {
-    correct: ['no-growth'],
-    explanation: 'Ничего не выросло! Косточка засохла и даже не треснула.',
-  },
-  wet: {
-    correct: ['no-growth'],
-    explanation: 'Росток сначала рос, а потом загнил и завял. Много воды — тоже плохо!',
-  },
-  dark: {
-    correct: ['grow', 'no-growth'],
-    explanation: 'Правы все! Росток вытянулся, но он бледный, тонкий и без листьев.',
-  },
-};
+const conditionGroups = [
+  { key: 'temperature', label: 'Температура', options: { cool: 'Прохладно', warm: 'Тепло' } },
+  { key: 'water', label: 'Вода', options: { dry: 'Мало', enough: 'В меру', wet: 'Много' } },
+  { key: 'light', label: 'Свет', options: { dark: 'Темно', light: 'Светло' } },
+];
 
-const miniConclusions = {
+/** Одна проверка для подсказки, кнопки и клавиш. Отдельные ответы не оцениваем. */
+function conditionStatus({ temperature, water, light }) {
+  if (!temperature || !water || !light) return 'incomplete';
+  return temperature === 'warm' && water === 'enough' && light === 'light' ? 'ready' : 'retry';
+}
+
+const experiments = {
   best: {
     heading: 'Как растёт косточка',
     body: ({ height, leaves }, days) =>
@@ -43,68 +36,60 @@ const miniConclusions = {
       + `За ${days} дней — деревце ${height} см и ${leafCountLabel(leaves)}.`,
   },
   cool: {
+    correct: ['grow'],
     heading: 'Косточке нужно тепло',
     body: ({ height, leaves }) =>
-      `Росток появился, но совсем маленький: ${height} см и ${leaves === 0
+      `Росток появился, но совсем маленький — около ${height} см и ${leaves === 0
         ? 'ни одного листа' : leafCountLabel(leaves)}.`,
   },
   dry: {
-    heading: 'Без воды ничего не будет',
+    correct: ['no-growth'],
+    heading: 'Без воды ничего не выросло',
     body: () => 'Косточка засохла и даже не треснула.',
   },
   wet: {
-    heading: 'Воды — в меру',
-    body: () => 'Когда косточка почти вся в воде, корню нечем дышать. '
-      + 'Росток сначала растёт, а потом загнивает.',
+    correct: ['no-growth'],
+    heading: 'Воды нужно в меру',
+    body: () => 'Росток сначала рос, а потом загнил и завял. Под водой корню не хватило воздуха.',
   },
   dark: {
-    heading: 'Выше — не значит здоровее',
-    body: () => 'Без света росток тянется вверх, чтобы найти свет. '
-      + 'Поэтому он вырос выше, но он тонкий, бледный и без листьев.',
-    comparisons: ['dark', 'best'],
-    footer: 'Косточке нужен свет.',
+    correct: ['grow'],
+    heading: 'Росток появился!',
+    body: () => 'Откуда у него силы?',
   },
 };
 
-/** Вернуть текст общего вывода с результатом лучшего опыта. */
 function researchConclusion(data) {
   const { height } = finalMeasurements(data, 'best');
   return {
-    eyebrow: 'ВЫВОД ИССЛЕДОВАНИЯ',
-    heading: 'Что нужно косточке, чтобы выросло дерево?',
+    eyebrow: 'Моя гипотеза подтвердилась не вся',
+    heading: 'Нужны тепло, свет и вода',
     findings: [
-      { mark: '✓', body: 'Тепло, свет и вода — нужны все три.' },
-      { mark: '✓', body: 'Воды — в меру: мало — засохнет, много — загниёт.' },
-      { mark: '✓', body: 'Без света росток высокий, но слабый и без листьев.' },
-      { mark: '✗', body: '„Чем больше воды, тем лучше“ — неверно. Гипотеза подтвердилась, но не вся.' },
-      { mark: '⏳', body: `И нужно терпение: ${data.days} дней — деревце ${height} см.` },
+      { body: 'А вот воды нужно в меру. Без неё косточка засохла, а от лишней воды росток загнил.' },
+      { body: 'В темноте косточка проросла. А для зелёных листьев нужен свет.' },
+      { body: `И нужно терпение: ${data.days} дней — деревце ${height} см.` },
     ],
   };
 }
 
 const giftSlide = {
   id: 'gift',
-  image: 'hero-end.jpg',
   poster: 'gift.png',
-  eyebrow: 'ПОДАРОК',
-  heading: '🎁 Авокадо — вам домой!',
-  instruction: 'Наведите камеру телефона на QR‑код — на экране или на карточке.',
-  description: 'Деревце вырастет прямо у вас на столе, а дома — дерево с плодами.',
+  heading: 'Авокадо в подарок',
+  instruction: 'Наведите камеру телефона на QR-код.',
+  description: 'Деревце появится прямо у вас на столе. А дома вас ждёт дерево с плодами!',
   address: url => url.replace(/^https:\/\/|\/$/g, ''),
   posterAlt: 'Дерево авокадо с плодами',
   footer: 'Спасибо за внимание!',
 };
 
-/** Вернуть округлённые показатели опыта на последний день исследования. */
 function finalMeasurements(data, scenario) {
-  const { height, leaves } = data.scenarios[scenario];
-  return {
-    height: Math.round(height[data.days]),
-    leaves: Math.round(leaves[data.days]),
-  };
+  const entry = data.scenarios[scenario];
+  const leaves = Math.round(entry.leaves[data.days]);
+  if (scenario === 'dark') return { leaves };
+  return { height: Math.round(entry.height[data.days]), leaves };
 }
 
-/** Согласовать форму слова «лист» с целым числом листьев. */
 function leafCountLabel(count) {
   const lastDigit = count % 10;
   const lastTwo = count % 100;
@@ -114,71 +99,102 @@ function leafCountLabel(count) {
   return `${count} листьев`;
 }
 
-/** Подписать высоту и число листьев для сравнения опытов. */
-function measurementLabel({ height, leaves }) {
-  return `${height} см · ${leafCountLabel(leaves)}`;
+function miniConclusion(data, scenario) {
+  const { heading, body } = experiments[scenario];
+  return { heading, body: body(finalMeasurements(data, scenario), data.days) };
 }
 
-/** Подготовить текст мини-вывода и плашки сравнения для опыта. */
-function miniConclusion(data, scenario) {
-  const { heading, body, comparisons = [], footer } = miniConclusions[scenario];
-  const name = data.scenarios[scenario].name;
+function lightAnswer(data) {
+  const pair = [
+    { scenario: 'best', name: 'На свету' },
+    { scenario: 'dark', name: 'В темноте' },
+  ];
   return {
-    eyebrow: `МИНИ-ВЫВОД · ${name.toUpperCase()}`,
-    heading,
-    body: body(finalMeasurements(data, scenario), data.days),
-    comparisons: comparisons.map(key => ({
-      scenario: key,
-      name: data.scenarios[key].name.toUpperCase(),
-      label: measurementLabel(finalMeasurements(data, key)),
+    heading: 'Свет помогает растению питаться',
+    body: 'Запасы в косточке кончаются. На свету растение само создаёт питательные вещества в листьях.',
+    comparisons: pair.map(({ scenario, name }) => ({
+      scenario, name, leaves: data.scenarios[scenario].leaves[data.days], image: clipFiles(scenario).still,
     })),
-    footer,
   };
+}
+
+function voteResult(scenario, selection) {
+  const { correct } = experiments[scenario];
+  if (selection == null) {
+    if (scenario === 'dark') return { tone: 'answer', heading: 'Опыт в темноте' };
+    const answer = voteOptions.find(option => option.id === correct[0]).label.toLowerCase();
+    return { tone: 'answer', heading: `Правильный ответ: ${answer}` };
+  }
+  if (correct.includes(selection)) {
+    return { tone: 'right', heading: 'Зал угадал!' };
+  }
+  return { tone: 'wrong', heading: 'Зал не угадал!' };
 }
 
 function clipFiles(clip) {
   return { video: `${clip}.mp4`, poster: `${clip}-start.jpg`, still: `${clip}-end.jpg` };
 }
 
-function websiteSlides(short) {
-  return [
-    ...websiteIntro.filter(screen => !short || !screen.fullOnly),
-    ...websiteBaseSlides(short).filter(screen => screen.id !== 'theme'),
-    giftSlide,
-  ].flatMap(screen => {
-    if (screen.question) return [{ ...screen, image: clipFiles(screen.scenario).poster }];
-    if (screen.id === 'conclusion') return [{ ...screen, summary: 'research' }];
-    if (!screen.clip) return [screen];
+const coverFile = 'hero-crack.jpg';
+const gallery = ['hero', 'cut', 'best', 'cool', 'dry', 'wet', 'dark', 'compare'].map(clip => {
+  const files = clipFiles(clip);
+  const image = clip === 'hero' ? coverFile
+    : ['best', 'dry', 'dark', 'compare'].includes(clip) ? files.poster : files.still;
+  return { id: clip, clip, files, image };
+});
 
+/** Привязать вопрос к ролику, чтобы номер шага не менялся от голосования до вывода. */
+function websiteSlides(short) {
+  const slides = websiteBaseSlides(short);
+  const screens = [...websiteIntro];
+  // В пульте зал собирает условия для главного фильма после четырёх опытов.
+  const clips = slides.filter(screen => screen.clip && screen.clip !== 'hero');
+  clips.splice(clips.findIndex(screen => screen.clip === 'compare'), 0,
+    slides.find(screen => screen.clip === 'hero'));
+  for (const screen of clips) {
+    const poll = slides.find(entry => entry.scenario === screen.clip);
     const files = clipFiles(screen.clip);
-    const clip = { ...screen, files };
     const scenario = screen.clip === 'hero' ? 'best' : screen.clip;
-    if (!Object.hasOwn(miniConclusions, scenario)) return [clip];
-    return [clip, { id: `mini-${screen.id}`, summary: scenario, image: files.still }];
-  });
+    const summary = Object.hasOwn(experiments, scenario) ? scenario : null;
+    const image = screen.clip === 'hero' ? clipFiles('best').poster : files.poster;
+    const step = { ...poll, ...screen, image, files, summary };
+    if (screen.id === 'dark') step.question = 'Может ли косточка прорасти без света?';
+    screens.push(step);
+  }
+  screens.push({ id: 'conclusion', image: clipFiles('best').still, summary: 'research' });
+  return [...screens, giftSlide];
+}
+
+function slidePhases(screen) {
+  if (!screen.clip) return ['page'];
+  if (screen.id === 'dark') return ['vote', 'play', 'result', 'seed'];
+  if (screen.id === 'hero') return ['conditions', 'play', 'result', 'why', 'reveal'];
+  return screen.question ? ['vote', 'play', 'result'] : ['play', 'result'];
 }
 
 function websiteMedia() {
-  return [...new Set(websiteSlides(false).flatMap(screen =>
-    screen.files ? Object.values(screen.files) : [screen.image, screen.poster].filter(Boolean)))];
+  const media = [coverFile];
+  for (const screen of [...websiteSlides(false), ...gallery]) {
+    media.push(screen.image, screen.poster, ...Object.values(screen.files ?? {}));
+  }
+  return [...new Set(media.filter(Boolean))];
 }
 
-function voteResult(scenario, selection) {
-  const { correct, explanation } = experimentResults[scenario];
-  if (selection == null) {
-    const answer = correct.length === voteOptions.length ? 'оба варианта'
-      : voteOptions.find(option => option.id === correct[0]).label.toLowerCase();
-    return { tone: 'answer', heading: `Правильный ответ: ${answer}`, explanation };
-  }
-  if (correct.includes(selection)) {
-    return { tone: 'right', heading: '✓ Зал угадал!', explanation };
-  }
-  return { tone: 'wrong', heading: '× Зал не угадал!', explanation };
+const advanceInterval = 350;
+
+function canAdvance(last, now) {
+  return now - last >= advanceInterval;
+}
+
+function clockText(milliseconds) {
+  const seconds = Math.floor(milliseconds / 1000);
+  return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    websiteSlides, websiteMedia, voteResult,
-    miniConclusion, researchConclusion, finalMeasurements, leafCountLabel,
+    websiteSlides, websiteMedia, voteResult, gallery, coverFile, slidePhases, lightAnswer,
+    conditionStatus, advanceInterval,
+    miniConclusion, researchConclusion, finalMeasurements, leafCountLabel, clockText, canAdvance,
   };
 }
