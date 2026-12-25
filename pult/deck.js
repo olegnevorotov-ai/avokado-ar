@@ -16,6 +16,15 @@ const voteOptions = [
   { id: 'no-growth', label: 'Не вырастет' },
 ];
 
+// В обычной сборке пяти опытов дополнительного фильма в конфигурации нет.
+const hasLamp = typeof pultConfig === 'undefined' || Object.hasOwn(pultConfig.seconds, 'lamp');
+const lampQuestion = {
+  id: 'lamp', clip: 'lamp', scenario: 'lamp', files: clipFiles('lamp'),
+  question: 'Обязательно ли фитолампа должна светить фиолетовым?',
+  options: [{ id: 'yes', label: 'Да' }, { id: 'no', label: 'Нет' }],
+  correct: ['no'],
+};
+
 const conditionGroups = [
   { key: 'temperature', label: 'Температура', options: { cool: 'Прохладно', warm: 'Тепло' } },
   { key: 'water', label: 'Вода', options: { dry: 'Мало', enough: 'В меру', wet: 'Много' } },
@@ -119,8 +128,9 @@ function lightAnswer(data) {
 }
 
 function voteResult(scenario, selection) {
-  const { correct } = experiments[scenario];
+  const { correct } = scenario === 'lamp' ? lampQuestion : experiments[scenario];
   if (selection == null) {
+    if (scenario === 'lamp') return { tone: 'answer', heading: 'Свет для растений' };
     if (scenario === 'dark') return { tone: 'answer', heading: 'Опыт в темноте' };
     const answer = voteOptions.find(option => option.id === correct[0]).label.toLowerCase();
     return { tone: 'answer', heading: `Правильный ответ: ${answer}` };
@@ -136,10 +146,12 @@ function clipFiles(clip) {
 }
 
 const coverFile = 'hero-crack.jpg';
-const gallery = ['hero', 'cut', 'best', 'cool', 'dry', 'wet', 'dark', 'compare'].map(clip => {
+const galleryClips = ['hero', 'cut', 'best', 'cool', 'dry', 'wet', 'dark'];
+if (hasLamp) galleryClips.push('lamp');
+const gallery = [...galleryClips, 'compare'].map(clip => {
   const files = clipFiles(clip);
   const image = clip === 'hero' ? coverFile
-    : ['best', 'dry', 'dark', 'compare'].includes(clip) ? files.poster : files.still;
+    : ['best', 'dry', 'dark', 'lamp', 'compare'].includes(clip) ? files.poster : files.still;
   return { id: clip, clip, files, image };
 });
 
@@ -160,6 +172,7 @@ function websiteSlides(short) {
     const step = { ...poll, ...screen, image, files, summary };
     if (screen.id === 'dark') step.question = 'Может ли косточка прорасти без света?';
     screens.push(step);
+    if (screen.id === 'dark' && hasLamp) screens.push(lampQuestion);
   }
   screens.push({ id: 'conclusion', image: clipFiles('best').still, summary: 'research' });
   return [...screens, giftSlide];

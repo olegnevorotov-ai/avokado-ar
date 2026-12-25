@@ -53,18 +53,39 @@
     slide.append(sceneImage(screen.image), content);
   }
 
+  function lampLights() {
+    const pair = text('div', '', 'lamps');
+    pair.setAttribute('role', 'img');
+    pair.setAttribute('aria-label', 'Две лампы. Слева белый свет, справа фиолетовый.');
+    for (const color of ['white', 'violet']) {
+      const light = text('div', '', `lamp ${color}`);
+      light.append(text('span', '', 'beam'), text('span', '', 'shade'));
+      pair.append(light);
+    }
+    return pair;
+  }
+
   function voting(screen) {
-    const { name, sub } = filmData.scenarios[screen.scenario];
     const panel = text('div', '', 'copy question');
-    panel.append(
-      text('p', `Голосование ${screen.number} из ${screen.total} · ${name}`, 'eyebrow'),
-      text('h2', screen.question, 'question-text'),
-    );
-    if (screen.scenario === 'cool') panel.append(text('p', sub, 'temperature'));
+    if (screen.id === 'lamp') {
+      slide.append(lampLights());
+      panel.append(
+        text('p', 'Голосуем поднятием рук', 'eyebrow'),
+        text('h2', screen.question, 'question-text'),
+      );
+    } else {
+      slide.append(sceneImage(screen.image));
+      const { name, sub } = filmData.scenarios[screen.scenario];
+      panel.append(
+        text('p', `Голосование ${screen.number} из ${screen.total} · ${name}`, 'eyebrow'),
+        text('h2', screen.question, 'question-text'),
+      );
+      if (screen.scenario === 'cool') panel.append(text('p', sub, 'temperature'));
+    }
     const cards = text('div', '', 'answers');
     cards.setAttribute('role', 'group');
     cards.setAttribute('aria-label', 'Выбор зала');
-    for (const option of voteOptions) {
+    for (const option of screen.options ?? voteOptions) {
       const card = text('button', '', `answer ${option.id}`);
       card.id = `vote-${option.id}`;
       card.type = 'button';
@@ -89,7 +110,7 @@
 
     updateCards();
     panel.append(cards);
-    slide.append(sceneImage(screen.image), panel);
+    slide.append(panel);
   }
 
   function showConditions(screen) {
@@ -289,6 +310,25 @@
     slide.append(row, panel);
   }
 
+  function lampResult(screen) {
+    const answer = voteResult(screen.scenario, votes.get(screen.scenario));
+    const picture = text('figure', '', 'lamp-model');
+    const caption = text('figcaption', '', 'lamp-caption');
+    caption.append(text('strong', 'Отдельная 3D-модель'), 'Так может расти авокадо под лампой.');
+    const still = artwork(screen.files.still, 'lamp-still');
+    still.alt = 'Слева в темноте бледный росток. Справа под фитолампой раскрылись зелёные листья.';
+    picture.append(still, caption);
+    const panel = text('section', '', 'result');
+    panel.setAttribute('role', 'status');
+    panel.dataset.tone = answer.tone;
+    panel.append(
+      text('p', answer.heading, 'eyebrow'),
+      text('h2', 'Подойдёт и белая лампа'),
+      text('p', 'Важно, чтобы растению хватало света. В белом свете есть и красный, и синий.', 'explanation'),
+    );
+    slide.append(picture, panel);
+  }
+
   function showResult(screen) {
     const { summary, files } = screen;
     if (mode === 'gallery') {
@@ -296,6 +336,7 @@
       return;
     }
     if (screen.id === 'cut') return showSeed();
+    if (screen.id === 'lamp') return lampResult(screen);
     if (screen.id === 'compare') {
       const comparison = text('section', '', 'compare');
       comparison.append(
@@ -342,7 +383,7 @@
     video.playsInline = true;
     video.preload = 'auto';
     video.setAttribute('aria-label', pultConfig.titles[name]);
-    const retry = text('button', 'Запустить ролик со звуком', 'primary');
+    const retry = text('button', name === 'lamp' ? 'Запустить ролик' : 'Запустить ролик со звуком', 'primary');
     retry.id = 'play-fallback';
     retry.type = 'button';
     retry.hidden = true;
@@ -416,7 +457,14 @@
     gift: 'Покажите оборот карточки. Дайте время на QR-код и благодарность.',
   };
 
+  const lampPrompts = {
+    vote: 'Попроси поднять руки сначала тех, кто за «да», а потом тех, кто за «нет».',
+    play: 'Красный и синий свет вместе кажутся фиолетовыми. А в белом свете много разных цветов.',
+    result: 'Растения используют свет для фотосинтеза. Так они сами делают себе еду.',
+  };
+
   function cue(screen) {
+    if (screen.id === 'lamp') return lampPrompts[phase];
     if (phase === 'vote') return screen.number === 1
       ? 'Покажите обе стороны карточки. Досчитайте до пяти и отметьте выбор зала.'
       : 'Подождите пять секунд. Отметьте выбор зала и нажмите дальше.';
