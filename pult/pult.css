@@ -246,7 +246,7 @@
 .lamp-still { display: block; width: 100%; border-radius: 1cqw; }
 .lamp-caption { font-size: 1.72cqw; color: var(--muted); line-height: 1.4; }
 .lamp-caption strong { display: block; color: var(--green); }
-[data-screen="lamp"] .result { align-self: center; gap: 1.8cqw; margin: 0; }
+.lamp-model + .result { align-self: center; gap: 1.8cqw; margin: 0; }
 @media (aspect-ratio > 6/5) {
   #slide:has(.lamp-model) {
     display: grid;
@@ -302,7 +302,7 @@
   transform: translateY(-.05em) rotate(45deg);
 }
 .condition-hint { margin-top: 1.4cqw; font-size: 2.04cqw; line-height: 1.26; color: var(--muted); }
-/* Оставляем место и для галочки, и для пояснения о дневном свете.
+/* Оставляем место и для галочки, и для названия выбранного фильма.
    При смене выбора кнопки должны оставаться под пальцем. */
 .choices:has(#choice-lamp) { grid-template-columns: .9fr 1fr 1.38fr; }
 .choices:has(#choice-lamp) button {
@@ -315,9 +315,6 @@
 .choices:has(#choice-lamp) button::before { flex-shrink: 0; }
 .choices:has(#choice-lamp) button:not(#choice-dark) { padding-inline: .67em .35em; }
 .conditions:has(#choice-lamp) .condition-hint { min-height: 2.55em; text-wrap: balance; }
-@media (min-height: 451px) {
-  .conditions:has(#choice-lamp) .condition-hint { white-space: pre-line; }
-}
 /* Стрелки и увеличенный фрагмент имеют одну систему координат. */
 .seed-detail {
   display: grid;
@@ -614,21 +611,10 @@
 }
 .reel-title { display: block; padding-left: .13em; text-wrap: balance; }
 @media (aspect-ratio > 6/5) {
-  .reels:has(#open-lamp) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.55cqw 1.8cqw;
-  }
-  .reels:has(#open-lamp) .reel {
-    grid-template-columns: 52% 1fr;
-    gap: 1.05cqw;
-    padding: .6cqw;
-    font-size: max(11px, 1.52cqw);
-    line-height: 1.22;
-    background-color: #ffffff0a;
-  }
-  .reels:has(#open-lamp) .reel:hover { background-color: #ffffff1a; }
+  .reels:has(#open-winter) { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; }
+  .reels:has(#open-winter) .reel { font-size: max(11px, 1.52cqw); line-height: 1.22; }
 }
-#open-lamp .still { width: 100%; height: 100%; top: 50%; object-fit: contain; }
+:is(#open-lamp, #open-winter) .still { width: 100%; height: 100%; top: 50%; object-fit: contain; }
 
 @media (max-height: 530px), (max-width: 860px) {
   #coach, #controls { gap: .55em; padding: 6px 2vw; font-size: 15px; }
@@ -697,7 +683,7 @@
   .lamp-model { margin: auto 5cqw 0; gap: 3cqw; }
   .lamp-still { max-height: 38cqh; object-fit: contain; border-radius: 2cqw; }
   .lamp-caption { font-size: min(4.4cqw, 3cqh); }
-  [data-screen="lamp"] .result { margin: 0 5cqw auto; gap: 3cqw; }
+  .lamp-model + .result { margin: 0 5cqw auto; gap: 3cqw; }
   #slide[data-phase="conditions"] .scene { display: none; }
   .conditions { width: 100%; min-height: min-content; gap: min(4.5cqw, 3cqh); padding: 4cqw 5cqw; }
   #slide .conditions h2 { font-size: min(9cqw, 6.5cqh); }
@@ -797,8 +783,7 @@
   .thumbnail { border-radius: 2cqw; }
   .library:has(#open-lamp) { gap: 2cqw; padding-block: 1cqw; }
   .reels:has(#open-lamp) { row-gap: 2cqw; }
-  .reels:has(#open-lamp) .thumbnail { height: min(24cqw, 12.5cqh); aspect-ratio: auto; }
-  #open-lamp + #open-compare { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 4cqw; }
+  .reels:has(#open-lamp) .thumbnail { height: min(24cqw, 11cqh); aspect-ratio: auto; }
 }
 @media (max-width: 620px) {
   #controls, .transport { gap: .42em; }
@@ -842,7 +827,7 @@
   #slide:has(.lamp-model) { grid-template-columns: 45% 1fr; gap: 3cqw; }
   .lamp-model { gap: .6cqw; }
   .lamp-caption { font-size: max(11px, 1.85cqw); line-height: 1.2; }
-  [data-screen="lamp"] .explanation { font-size: max(13px, 2.2cqw); }
+  .lamp-model + .result .explanation { font-size: max(13px, 2.2cqw); }
   #slide:has(.seed-detail) { width: min(100%, 252cqh); }
   .seed-copy { font-size: 2.8cqw; }
   .seed-copy .eyebrow { font-size: 2.05cqw; }

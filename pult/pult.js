@@ -166,12 +166,13 @@
     slide.append(panel);
   }
 
-  function askWhy() {
+  function askWhy(afterWinter) {
     const panel = text('section', '', 'why');
     panel.append(
-      text('p', 'В темноте росток тоже появился.', 'reminder'),
-      text('h2', 'Тогда зачем растению свет?'),
-      text('p', 'У какого ростка раскрылись зелёные листья?', 'invitation'),
+      text('p', afterWinter ? 'Вернёмся к пяти опытам без лампы.' : 'В темноте росток тоже появился.', 'reminder'),
+      text('h2', afterWinter ? 'Зачем растению свет?' : 'Тогда зачем растению свет?'),
+      text('p', afterWinter ? 'Сравним ростки на дневном свету и в темноте.'
+        : 'У какого ростка раскрылись зелёные листья?', 'invitation'),
     );
     slide.append(panel);
   }
@@ -291,8 +292,8 @@
     }
   }
 
-  function showAnswer() {
-    const { heading, body, comparisons } = lightAnswer(filmData);
+  function showAnswer(afterWinter) {
+    const { heading, body, comparisons } = lightAnswer(filmData, afterWinter);
     const row = text('div', '', 'pair');
     for (const { scenario, name, image, leaves } of comparisons) {
       const figure = text('figure', '', 'plant');
@@ -305,7 +306,7 @@
     }
     const panel = text('section', '', 'result');
     panel.append(
-      text('p', 'Раскрытые листья · 3D-модель', 'eyebrow'),
+      text('p', afterWinter ? 'Пять опытов без лампы' : 'Раскрытые листья · 3D-модель', 'eyebrow'),
       text('h2', heading),
       text('p', body, 'explanation'),
     );
@@ -313,22 +314,33 @@
   }
 
   function lampResult(screen) {
-    const answer = voteResult(screen.scenario, votes.get(screen.scenario));
+    const winter = screen.clip === 'winter';
     const picture = text('figure', '', 'lamp-model');
     const caption = text('figcaption', '', 'lamp-caption');
-    caption.append(text('strong', 'Отдельная 3D-модель'), 'Так может расти авокадо под лампой.');
+    caption.append(text('strong', 'Отдельная 3D-модель'));
+    if (!winter) caption.append('Так может расти авокадо под лампой.');
     const still = artwork(screen.files.still, 'lamp-still');
-    still.alt = 'Слева в темноте бледный росток. Справа под фитолампой раскрылись зелёные листья.';
+    still.alt = winter ? 'Авокадо с зелёными листьями под фитолампой.'
+      : 'Слева в темноте бледный росток. Справа под фитолампой раскрылись зелёные листья.';
     picture.append(still, caption);
     const panel = text('section', '', 'result');
     panel.setAttribute('role', 'status');
-    panel.dataset.tone = answer.tone;
-    panel.append(
-      text('p', answer.heading, 'eyebrow'),
-      text('h2', 'Да, фитолампа может помочь'),
-      text('p', 'Подойдёт и белая лампа, если растению хватает света. '
-        + 'В белом свете есть и красный, и синий.', 'explanation'),
-    );
+    if (winter) {
+      panel.append(
+        text('p', 'Выбор зала · Фитолампа', 'eyebrow'),
+        text('h2', 'Раскрылись зелёные листья!'),
+        text('p', 'Солнца было мало, а лампа дала авокадо достаточно света для роста.', 'explanation'),
+      );
+    } else {
+      const answer = voteResult(screen.scenario, votes.get(screen.scenario));
+      panel.dataset.tone = answer.tone;
+      panel.append(
+        text('p', answer.heading, 'eyebrow'),
+        text('h2', 'Да, фитолампа может помочь'),
+        text('p', 'Подойдёт и белая лампа, если растению хватает света. '
+          + 'В белом свете есть и красный, и синий.', 'explanation'),
+      );
+    }
     slide.append(picture, panel);
   }
 
@@ -339,7 +351,7 @@
       return;
     }
     if (screen.id === 'cut') return showSeed();
-    if (screen.id === 'lamp') return lampResult(screen);
+    if (screen.clip === 'lamp' || screen.clip === 'winter') return lampResult(screen);
     if (screen.id === 'compare') {
       const comparison = text('section', '', 'compare');
       comparison.append(
@@ -361,11 +373,7 @@
       const result = voteResult(summary, votes.get(summary));
       panel.dataset.tone = result.tone;
       panel.append(text('p', result.heading, 'eyebrow'));
-    } else {
-      const label = screen.id === 'hero' && choices.light === 'lamp'
-        ? 'При дневном свете' : filmData.scenarios[summary].name;
-      panel.append(text('p', label, 'eyebrow'));
-    }
+    } else panel.append(text('p', filmData.scenarios[summary].name, 'eyebrow'));
     panel.append(text('h2', mini.heading), text('p', mini.body, 'explanation'));
     slide.append(panel, stats.panel);
   }
@@ -390,7 +398,8 @@
     video.playsInline = true;
     video.preload = 'auto';
     video.setAttribute('aria-label', pultConfig.titles[name]);
-    const retry = text('button', name === 'lamp' ? 'Запустить ролик' : 'Запустить ролик со звуком', 'primary');
+    const silent = name === 'lamp' || name === 'winter';
+    const retry = text('button', silent ? 'Запустить ролик' : 'Запустить ролик со звуком', 'primary');
     retry.id = 'play-fallback';
     retry.type = 'button';
     retry.hidden = true;
@@ -482,11 +491,17 @@
         if (hasLamp) return 'Пусть зал выберет по одному ответу в каждом ряду.';
         return 'Попросите зал выбрать по одному условию в каждом ряду. Дайте время передумать.';
       }
-      if (choices.light === 'lamp') return 'Скажи, что в фильме дневной свет. Запусти главный фильм.';
+      if (screen.clip === 'winter') return 'Зал выбрал фитолампу. Покажи, как под ней растёт авокадо.';
       if (hasLamp) return 'Назови выбор зала и запусти главный фильм.';
       return 'Повторите выбор зала вслух. Когда все готовы, запустите главный фильм.';
     }
     if (phase === 'seed') return 'Покажите семядоли. В них запас еды для ростка на первое время.';
+    if (screen.clip === 'winter' && phase === 'result') {
+      return 'Покажи зелёные листья. В этой модели растению хватило света от лампы.';
+    }
+    if (screen.clip === 'winter' && phase === 'why') {
+      return 'Вернись к пяти опытам без лампы. Зачем нужен свет?';
+    }
     if (phase === 'why') return 'Зачем нужен свет? Подождите ответа. Предложите сравнить листья.';
     if (phase === 'reveal') return 'Покажите зелёные листья. На свету растение само делает в них еду.';
     if (phase === 'play') return 'Смотрим молча. После ролика будет время договорить.';
@@ -545,7 +560,7 @@
   function controls() {
     const library = mode === 'gallery';
     const last = current === screens.length - 1;
-    const screen = screens[current];
+    const screen = selectedScreen(screens[current], choices);
     const playing = phase === 'play';
     const track = byId('track');
     const step = byId('step');
@@ -565,8 +580,8 @@
       slide.querySelector('.condition-hint').textContent = {
         incomplete: 'Выберите по одному ответу в каждом ряду.',
         retry: 'Вспомните опыты. Что стоит изменить?',
-        ready: choices.light === 'lamp'
-          ? 'Лампа тоже может дать достаточно света.\nВ фильме — дневной свет.'
+        ready: screen.clip === 'winter'
+          ? 'Посмотрим, как растёт авокадо под фитолампой!'
           : 'Условия выбраны! Посмотрим, что вырастет?',
       }[status];
     }
@@ -594,7 +609,7 @@
     slide.querySelector('video')?.pause();
     slide.replaceChildren();
     slide.scrollTop = 0;
-    const screen = screens[current];
+    const screen = selectedScreen(screens[current], choices);
     phase = nextPhase;
     slide.dataset.screen = phase === 'list' ? 'gallery' : screen.id;
     slide.dataset.phase = phase;
@@ -604,8 +619,8 @@
     else if (phase === 'vote') voting(screen);
     else if (phase === 'conditions') showConditions(screen);
     else if (phase === 'seed') showSeed();
-    else if (phase === 'why') askWhy();
-    else if (phase === 'reveal') showAnswer();
+    else if (phase === 'why') askWhy(screen.clip === 'winter');
+    else if (phase === 'reveal') showAnswer(screen.clip === 'winter');
     else if (screen.template) intro(screen);
     else if (screen.summary) conclusion(screen);
     else showGift(screen);

@@ -18,6 +18,7 @@ const voteOptions = [
 
 // В обычной сборке пяти опытов дополнительного фильма в конфигурации нет.
 const hasLamp = typeof pultConfig === 'undefined' || Object.hasOwn(pultConfig.seconds, 'lamp');
+const hasWinter = hasLamp && (typeof pultConfig === 'undefined' || Object.hasOwn(pultConfig.seconds, 'winter'));
 const lampQuestion = {
   id: 'lamp', clip: 'lamp', scenario: 'lamp', files: clipFiles('lamp'),
   question: 'Поможет ли фитолампа авокадо, если солнечного света мало?',
@@ -28,7 +29,7 @@ const lampQuestion = {
 const conditionGroups = [
   { key: 'temperature', label: 'Температура', options: { cool: 'Прохладно', warm: 'Тепло' } },
   { key: 'water', label: 'Вода', options: { dry: 'Мало', enough: 'В меру', wet: 'Много' } },
-  { key: 'light', label: 'Свет', options: hasLamp
+  { key: 'light', label: 'Свет', options: hasWinter
     ? { dark: 'Темнота', light: 'Солнца хватает', lamp: 'Мало солнца + фитолампа' }
     : { dark: 'Темно', light: 'Светло' } },
 ];
@@ -36,8 +37,16 @@ const conditionGroups = [
 /** Одна проверка для подсказки, кнопки и клавиш. Отдельные ответы не оцениваем. */
 function conditionStatus({ temperature, water, light }) {
   if (!temperature || !water || !light) return 'incomplete';
-  const enoughLight = light === 'light' || (hasLamp && light === 'lamp');
+  const enoughLight = light === 'light' || (hasWinter && light === 'lamp');
   return temperature === 'warm' && water === 'enough' && enoughLight ? 'ready' : 'retry';
+}
+
+/** На том же шаге меняются фильм и его итог. Замеры best относятся только к дневному свету. */
+function selectedScreen(screen, choices) {
+  if (screen.id !== 'hero' || choices.light !== 'lamp' || conditionStatus(choices) !== 'ready') {
+    return screen;
+  }
+  return { ...screen, clip: 'winter', files: clipFiles('winter'), summary: null };
 }
 
 const experiments = {
@@ -126,9 +135,9 @@ function miniConclusion(data, scenario) {
   return { heading, body: body(finalMeasurements(data, scenario), data.days) };
 }
 
-function lightAnswer(data) {
+function lightAnswer(data, afterWinter = false) {
   const pair = [
-    { scenario: 'best', name: 'На свету' },
+    { scenario: 'best', name: afterWinter ? 'Дневной свет' : 'На свету' },
     { scenario: 'dark', name: 'В темноте' },
   ];
   return {
@@ -161,10 +170,11 @@ function clipFiles(clip) {
 const coverFile = 'hero-crack.jpg';
 const galleryClips = ['hero', 'cut', 'best', 'cool', 'dry', 'wet', 'dark'];
 if (hasLamp) galleryClips.push('lamp');
+if (hasWinter) galleryClips.push('winter');
 const gallery = [...galleryClips, 'compare'].map(clip => {
   const files = clipFiles(clip);
   const image = clip === 'hero' ? coverFile
-    : ['best', 'dry', 'dark', 'lamp', 'compare'].includes(clip) ? files.poster : files.still;
+    : ['best', 'dry', 'dark', 'lamp', 'winter', 'compare'].includes(clip) ? files.poster : files.still;
   return { id: clip, clip, files, image };
 });
 
@@ -220,7 +230,7 @@ function clockText(milliseconds) {
 if (typeof module !== 'undefined') {
   module.exports = {
     websiteSlides, websiteMedia, voteResult, gallery, coverFile, slidePhases, lightAnswer,
-    conditionStatus, advanceInterval,
+    conditionStatus, selectedScreen, advanceInterval,
     miniConclusion, researchConclusion, finalMeasurements, leafCountLabel, clockText, canAdvance,
   };
 }
