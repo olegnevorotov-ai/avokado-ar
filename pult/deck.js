@@ -20,21 +20,24 @@ const voteOptions = [
 const hasLamp = typeof pultConfig === 'undefined' || Object.hasOwn(pultConfig.seconds, 'lamp');
 const lampQuestion = {
   id: 'lamp', clip: 'lamp', scenario: 'lamp', files: clipFiles('lamp'),
-  question: 'Обязательно ли фитолампа должна светить фиолетовым?',
+  question: 'Поможет ли фитолампа авокадо, если солнечного света мало?',
   options: [{ id: 'yes', label: 'Да' }, { id: 'no', label: 'Нет' }],
-  correct: ['no'],
+  correct: ['yes'],
 };
 
 const conditionGroups = [
   { key: 'temperature', label: 'Температура', options: { cool: 'Прохладно', warm: 'Тепло' } },
   { key: 'water', label: 'Вода', options: { dry: 'Мало', enough: 'В меру', wet: 'Много' } },
-  { key: 'light', label: 'Свет', options: { dark: 'Темно', light: 'Светло' } },
+  { key: 'light', label: 'Свет', options: hasLamp
+    ? { dark: 'Темнота', light: 'Солнца хватает', lamp: 'Мало солнца + фитолампа' }
+    : { dark: 'Темно', light: 'Светло' } },
 ];
 
 /** Одна проверка для подсказки, кнопки и клавиш. Отдельные ответы не оцениваем. */
 function conditionStatus({ temperature, water, light }) {
   if (!temperature || !water || !light) return 'incomplete';
-  return temperature === 'warm' && water === 'enough' && light === 'light' ? 'ready' : 'retry';
+  const enoughLight = light === 'light' || (hasLamp && light === 'lamp');
+  return temperature === 'warm' && water === 'enough' && enoughLight ? 'ready' : 'retry';
 }
 
 const experiments = {
@@ -69,9 +72,19 @@ const experiments = {
 };
 
 function researchConclusion(data) {
+  const eyebrow = 'Моя гипотеза подтвердилась не вся';
+  if (hasLamp) return {
+    eyebrow,
+    heading: 'Тепло, вода в меру и достаточно света',
+    findings: [
+      { body: 'Без воды косточка засохла, а от лишней воды росток загнил.' },
+      { body: 'Зимой, когда солнца мало, может помочь фитолампа.' },
+      { body: 'Хочу проверить это в следующем опыте!' },
+    ],
+  };
   const { height } = finalMeasurements(data, 'best');
   return {
-    eyebrow: 'Моя гипотеза подтвердилась не вся',
+    eyebrow,
     heading: 'Нужны тепло, свет и вода',
     findings: [
       { body: 'А вот воды нужно в меру. Без неё косточка засохла, а от лишней воды росток загнил.' },

@@ -174,7 +174,8 @@
 #slide[data-screen="lamp"][data-phase="vote"] {
   background: linear-gradient(110deg, var(--forest) 38%, var(--deep) 72%);
 }
-[data-screen="lamp"] .question-text { text-wrap: balance; }
+[data-screen="lamp"] .winter { color: var(--muted); font-size: .95em; text-wrap: balance; }
+#slide[data-screen="lamp"] .question h2 { font-size: 3.95cqw; }
 [data-screen="lamp"] .answer {
   color: var(--deep);
   background: var(--paper);
@@ -301,6 +302,22 @@
   transform: translateY(-.05em) rotate(45deg);
 }
 .condition-hint { margin-top: 1.4cqw; font-size: 2.04cqw; line-height: 1.26; color: var(--muted); }
+/* Оставляем место и для галочки, и для пояснения о дневном свете.
+   При смене выбора кнопки должны оставаться под пальцем. */
+.choices:has(#choice-lamp) { grid-template-columns: .9fr 1fr 1.38fr; }
+.choices:has(#choice-lamp) button {
+  font-size: 1.93cqw;
+  line-height: 1.12;
+  gap: .34em;
+  padding-block: .37em;
+  text-wrap: balance;
+}
+.choices:has(#choice-lamp) button::before { flex-shrink: 0; }
+.choices:has(#choice-lamp) button:not(#choice-dark) { padding-inline: .67em .35em; }
+.conditions:has(#choice-lamp) .condition-hint { min-height: 2.55em; text-wrap: balance; }
+@media (min-height: 451px) {
+  .conditions:has(#choice-lamp) .condition-hint { white-space: pre-line; }
+}
 /* Стрелки и увеличенный фрагмент имеют одну систему координат. */
 .seed-detail {
   display: grid;
@@ -676,6 +693,7 @@
   .vote-marker { font-size: 4.4cqw; bottom: calc(100% + 2.5cqw); }
   .lamps { position: relative; inset: auto; height: min(73cqw, 38cqh); flex-shrink: 0; }
   #slide[data-screen="lamp"] .copy { gap: min(4cqw, 2cqh); padding-block: 3cqw; }
+  #slide[data-screen="lamp"] .question h2 { font-size: min(7.5cqw, 5.2cqh); }
   .lamp-model { margin: auto 5cqw 0; gap: 3cqw; }
   .lamp-still { max-height: 38cqh; object-fit: contain; border-radius: 2cqw; }
   .lamp-caption { font-size: min(4.4cqw, 3cqh); }
@@ -688,6 +706,11 @@
   .choices { gap: 2cqw; }
   .choices button { min-height: clamp(44px, 9.5cqh, 15cqw); border-radius: 2.6cqw; font-size: 4.6cqw; gap: .35em; }
   .condition-hint { font-size: min(4.8cqw, 3.8cqh); min-height: 2.55em; text-wrap: balance; }
+  .conditions:has(#choice-lamp) { gap: min(3cqw, 1.9cqh); padding-block: 2.5cqw; }
+  #slide .conditions:has(#choice-lamp) h2 { font-size: min(8.7cqw, 5.8cqh); }
+  .conditions:has(#choice-lamp) .condition-row { gap: min(2cqw, 1cqh); }
+  .choices:has(#choice-lamp) button { font-size: 4.15cqw; }
+  .conditions:has(#choice-lamp) .condition-hint { margin-top: 0; min-height: 3.8em; }
   .seed-detail { display: flex; flex-direction: column; justify-content: center; gap: 0; height: auto; margin-block: auto; }
   .seed-map { flex-shrink: 0; border-radius: 0; }
   .seed-copy { gap: 3cqw; margin: 0; padding: min(5cqw, 3cqh) 6cqw; font-size: min(5.3cqw, 4.25cqh); }
@@ -810,7 +833,7 @@
     font-size: max(13px, 2.2cqw);
     gap: 1cqw;
   }
-  #slide[data-screen="lamp"] .question h2 { font-size: 3.6cqw; }
+  #slide[data-screen="lamp"] .question h2 { font-size: 3.35cqw; }
   .lamps { left: 56%; }
   [data-screen="lamp"] .eyebrow, [data-screen="lamp"] .vote-marker { font-size: max(10px, 1.7cqw); }
   [data-screen="lamp"] .vote-marker { bottom: calc(100% + .6cqw); }
@@ -823,4 +846,22 @@
   #slide:has(.seed-detail) { width: min(100%, 252cqh); }
   .seed-copy { font-size: 2.8cqw; }
   .seed-copy .eyebrow { font-size: 2.05cqw; }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  #slide:has(.winter-summary) { width: min(100%, 315cqh); }
+  .winter-summary { gap: 1cqw; padding: 0 0 0 4cqw; }
+  .winter-summary .eyebrow { font-size: 1.78cqw; }
+  #slide .winter-summary h2 { font-size: 3.8cqw; }
+  .winter-summary .finding { font-size: 2.15cqw; line-height: 1.24; }
+  #slide:has(#choice-lamp) { width: min(100%, 325cqh); }
+  #slide:has(#choice-lamp) :is(.scene, .eyebrow) { display: none; }
+  .conditions:has(#choice-lamp) { width: 100%; padding-inline: 4cqw; gap: 1.25cqh; }
+  #slide .conditions:has(#choice-lamp) h2 { margin: 0; font-size: 3.45cqw; }
+  .conditions:has(#choice-lamp) .condition-row { grid-template-columns: 21cqw 1fr; }
+  .conditions:has(#choice-lamp) .choices button {
+    font-size: 2.3cqw;
+    padding-block: .25em;
+    min-height: max(40px, 6.65cqw);
+  }
+  .conditions:has(#choice-lamp) .condition-hint { margin: 0; min-height: 1.3em; font-size: 2.25cqw; }
 }

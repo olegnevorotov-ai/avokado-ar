@@ -71,6 +71,7 @@
       slide.append(lampLights());
       panel.append(
         text('p', 'Голосуем поднятием рук', 'eyebrow'),
+        text('p', 'У нас зимой дни короткие, солнца мало.', 'winter'),
         text('h2', screen.question, 'question-text'),
       );
     } else {
@@ -184,6 +185,7 @@
   function conclusion(screen) {
     const summary = researchConclusion(filmData);
     const panel = text('section', '', 'copy summary');
+    if (hasLamp) panel.classList.add('winter-summary');
     panel.append(text('p', summary.eyebrow, 'eyebrow'), text('h2', summary.heading));
     for (const { body } of summary.findings) panel.append(text('p', body, 'finding'));
     slide.append(sceneImage(screen.image), panel);
@@ -323,8 +325,9 @@
     panel.dataset.tone = answer.tone;
     panel.append(
       text('p', answer.heading, 'eyebrow'),
-      text('h2', 'Подойдёт и белая лампа'),
-      text('p', 'Важно, чтобы растению хватало света. В белом свете есть и красный, и синий.', 'explanation'),
+      text('h2', 'Да, фитолампа может помочь'),
+      text('p', 'Подойдёт и белая лампа, если растению хватает света. '
+        + 'В белом свете есть и красный, и синий.', 'explanation'),
     );
     slide.append(picture, panel);
   }
@@ -358,7 +361,11 @@
       const result = voteResult(summary, votes.get(summary));
       panel.dataset.tone = result.tone;
       panel.append(text('p', result.heading, 'eyebrow'));
-    } else panel.append(text('p', filmData.scenarios[summary].name, 'eyebrow'));
+    } else {
+      const label = screen.id === 'hero' && choices.light === 'lamp'
+        ? 'При дневном свете' : filmData.scenarios[summary].name;
+      panel.append(text('p', label, 'eyebrow'));
+    }
     panel.append(text('h2', mini.heading), text('p', mini.body, 'explanation'));
     slide.append(panel, stats.panel);
   }
@@ -453,14 +460,16 @@
     wet: 'Вернитесь к догадке о воде. Что случилось с ростком?',
     dark: 'Росток появился без света! Спросите, откуда у него силы. Дайте залу ответить.',
     compare: 'Сравните листья в пяти опытах. Что стало с ростком в избытке воды?',
-    conclusion: 'Пусть прозвучат обе части гипотезы и вывод о воде.',
+    conclusion: hasLamp
+      ? 'Напомни про воду в меру и будущий опыт с лампой.'
+      : 'Пусть прозвучат обе части гипотезы и вывод о воде.',
     gift: 'Покажите оборот карточки. Дайте время на QR-код и благодарность.',
   };
 
   const lampPrompts = {
-    vote: 'Попроси поднять руки сначала тех, кто за «да», а потом тех, кто за «нет».',
-    play: 'Красный и синий свет вместе кажутся фиолетовыми. А в белом свете много разных цветов.',
-    result: 'Растения используют свет для фотосинтеза. Так они сами делают себе еду.',
+    vote: 'Напомни про зиму. Попроси поднять руки за «да», потом за «нет».',
+    play: 'Красный и синий свет вместе кажутся фиолетовыми. В белом свете много цветов.',
+    result: 'Лампа даёт свет для фотосинтеза. Так растение делает себе еду.',
   };
 
   function cue(screen) {
@@ -468,9 +477,15 @@
     if (phase === 'vote') return screen.number === 1
       ? 'Покажите обе стороны карточки. Досчитайте до пяти и отметьте выбор зала.'
       : 'Подождите пять секунд. Отметьте выбор зала и нажмите дальше.';
-    if (phase === 'conditions') return conditionStatus(choices) === 'ready'
-      ? 'Повторите выбор зала вслух. Когда все готовы, запустите главный фильм.'
-      : 'Попросите зал выбрать по одному условию в каждом ряду. Дайте время передумать.';
+    if (phase === 'conditions') {
+      if (conditionStatus(choices) !== 'ready') {
+        if (hasLamp) return 'Пусть зал выберет по одному ответу в каждом ряду.';
+        return 'Попросите зал выбрать по одному условию в каждом ряду. Дайте время передумать.';
+      }
+      if (choices.light === 'lamp') return 'Скажи, что в фильме дневной свет. Запусти главный фильм.';
+      if (hasLamp) return 'Назови выбор зала и запусти главный фильм.';
+      return 'Повторите выбор зала вслух. Когда все готовы, запустите главный фильм.';
+    }
     if (phase === 'seed') return 'Покажите семядоли. В них запас еды для ростка на первое время.';
     if (phase === 'why') return 'Зачем нужен свет? Подождите ответа. Предложите сравнить листья.';
     if (phase === 'reveal') return 'Покажите зелёные листья. На свету растение само делает в них еду.';
@@ -550,7 +565,9 @@
       slide.querySelector('.condition-hint').textContent = {
         incomplete: 'Выберите по одному ответу в каждом ряду.',
         retry: 'Вспомните опыты. Что стоит изменить?',
-        ready: 'Условия выбраны! Посмотрим, что вырастет?',
+        ready: choices.light === 'lamp'
+          ? 'Лампа тоже может дать достаточно света.\nВ фильме — дневной свет.'
+          : 'Условия выбраны! Посмотрим, что вырастет?',
       }[status];
     }
     if (!pause.hidden) {
